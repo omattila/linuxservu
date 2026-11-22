@@ -62,11 +62,11 @@ POHJA = """<!DOCTYPE html>
 </head>
 <body>
   <button class="hamppari" onclick="document.getElementById('valikko').classList.toggle('nayta')">&#9776;</button>
-  <div class="valikko" id="valikko">
+ <div class="valikko" id="valikko">
     <a href="/">Etusivu</a>
     <a href="/viikko2/">Viikko 2</a>
-  </div>
-
+    <a href="/viikko3/">Viikko 3 – Palvelinraportti</a>
+</div>
   {{ sisalto|safe }}
 
   <hr>

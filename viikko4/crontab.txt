@@ -1,0 +1,5 @@
+# Week 3 server report - every minute
+* * * * * /bin/bash /home/ubuntu/server-report/report.sh
+
+# Week 4 website backup - every hour
+0 * * * * /bin/bash /home/ubuntu/week4/backup.sh
