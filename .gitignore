@@ -4,3 +4,12 @@ __pycache__/
 *.json
 *.bak
 *.bak*
+
+# Week 5 secrets and Python environment
+.env
+*.env
+venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+gunicorn.log

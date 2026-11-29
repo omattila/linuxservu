@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 5 - Tekoälychat</title>
+</head>
+<body>
+    <h1>Paikallinen tekoälychat</h1>
+    <p>Keskustele omalla palvelimella toimivan tekoälyn kanssa.</p>
+
+    <div id="chat">
+        <p>Tervetuloa! Aloita keskustelu.</p>
+    </div>
+
+    <form id="chat-form">
+        <input type="text" id="message" placeholder="Kirjoita viestisi..." required>
+        <button type="submit">Lähetä</button>
+    </form>
+
+    <script>
+    const form = document.getElementById("chat-form");
+    const input = document.getElementById("message");
+    const chat = document.getElementById("chat");
+
+    let conversationId = sessionStorage.getItem("conversation_id");
+
+    if (!conversationId) {
+        conversationId = ("conv-" + Date.now() + "-" + Math.random().toString(16).slice(2));
+        sessionStorage.setItem("conversation_id", conversationId);
+    }
+
+    function addMessage(role, content) {
+        const p = document.createElement("p");
+        p.textContent = (role === "user" ? "Sinä: " : "Tekoäly: ") + content;
+        chat.appendChild(p);
+    }
+
+    async function loadHistory() {
+        const response = await fetch(
+            "/viikko5/history?conversation_id=" + encodeURIComponent(conversationId)
+        );
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Historian lataaminen epäonnistui");
+        }
+
+        chat.innerHTML = "";
+
+        data.messages.forEach(message => {
+            addMessage(message.role, message.content);
+        });
+
+        if (data.messages.length === 0) {
+            chat.textContent = "Tervetuloa! Aloita keskustelu.";
+        }
+    }
+
+    form.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const message = input.value.trim();
+        if (!message) return;
+
+        addMessage("user", message);
+        input.value = "";
+
+        const loading = document.createElement("p");
+        loading.textContent = "Tekoäly miettii...";
+        chat.appendChild(loading);
+
+        try {
+            const response = await fetch("/viikko5/chat", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({
+                    message: message,
+                    conversation_id: conversationId
+                })
+            });
+
+            const data = await response.json();
+            loading.remove();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Viestin lähetys epäonnistui");
+            }
+
+            addMessage("assistant", data.reply);
+        } catch (error) {
+            loading.textContent = "Virhe: " + error.message;
+        }
+    });
+
+    loadHistory().catch(error => {
+        chat.textContent = "Historian lataus epäonnistui: " + error.message;
+    });
+    </script>
+</body>
+</html>
